@@ -1,7 +1,7 @@
 ---
 type: system-doc
 supersedes: "five_layer_system_procedure.md (v2.0)", "Layer 7 - Strategy Amendments v2.md"; amends Layer 3a, Layer 4, Layer 4a, Layer 6, Portfolio Concentration Tracker
-version: 3.0
+version: 3.1
 created: 2026-12-19
 tags:
   - investing
@@ -29,6 +29,7 @@ tags:
 - **Cash benchmark** = 12-month T-bill yield, and what I can actually earn after tax on idle cash. Used for the scorecard and the "no trade" comparison, **not** for valuation.
 - **Update rule:** a CBSL secondary-market quote is enough. Re-derive files only when y has moved **≥50bp** from the level a file was derived on. A primary 2037A auction confirms when one occurs, but its absence does not freeze the hurdle.
 - Confirm current tax rates on dividends/gains before relying on after-tax yields.
+- **Check 2026-12-20 (CBSL weekly of 13-Nov-2026, a stored copy, so a month old):** 2037A at 12.52% buying / 12.28% selling (mid ≈ 12.40%), +23bp vs 12.17%, inside the 50bp band, so no re-derivation yet. 364-day T-bill ≈ 9.3-9.4%. Market P/E ≈ 11.3× (SEC figure, Aug-2026); ASPI 22,024 on 13-Nov, up from ≈ 20,185 in mid-October. December readings not yet verified.
 
 ## 2. Layer 1 — Macro (10 min daily, 30 min weekly)
 Four daily fields: turnover vs YTD average, breadth, **decomposed** foreign flow, RSI on index and on any name with an open order. Weekly: yields, inflation, LKR, oil/Hormuz, tourism. Verify any single table before building on it. Output: y, a one-line tape read, and the market E/Y vs y.
@@ -53,6 +54,7 @@ Strip one-offs and market-linked items; decompose; check accounting-standard lif
 
 ### 4.4 Premium test
 Any price above ceiling carries a **market-implied EPS** line (price × y) and a one-line explanation from Layer 6 (is the implied EPS reachable from the forward register?). Unexplained premiums are logged, not assumed to be "group premium".
+**Price-implied growth (new in v3.1):** also print g_impl = y − payout × (base EPS ÷ price) and set it beside the file's sustainable g (§5.1). If g_impl ≤ g_sust, the price is inside the ceiling's own logic. If g_impl is above g_sust or above the 6% cap, label the name **"priced for growth it cannot self-fund"**, not "overvalued" (the market may be right about growth; the file must say what would have to be true). Scarce-float or control-held names add a structural-premium note (e.g. DCSL float 3.36%).
 
 ### 4.5 Scheduled review (fixes "stale because no trigger")
 Every Tier A file is re-derived at least every **6 months** and after each annual report, even if no trigger fired. The discipline "price alone never moves a number" stays; the clock now does.
@@ -61,8 +63,9 @@ Every Tier A file is re-derived at least every **6 months** and after each annua
 
 ### 5.1 Floor and ceiling
 - **Floor multiple** = (1/y) × retention after listed risk haircuts. Floor = **bear EPS** × floor multiple.
-- **Ceiling multiple** = 1/(y − g). g = 0 by default; up to **3%** only with *evidenced* pricing power or inflation-linked earnings; never above 4%; g = 0 for declining-EPS, policy-priced and pass-through businesses (LIOC, CTC). Ceiling = **base EPS** × ceiling multiple.
-- Reference at y = 12.17%: g 0 → 8.22×, 2% → 9.83×, 3% → 10.91×.
+- **Ceiling multiple** = payout ÷ (y − g), with **g = clean ROE × retention (1 − payout), capped at 6%** (about inflation less 2 points). Full-payout firms, and declining-EPS, policy-priced or pass-through names (LIOC, CTC), get g = 0, which gives the old 8.22×. Ceiling = **base EPS** × ceiling multiple. Each file prints ROE, payout and g. *(v3.1: replaces the "g ≤ 3% if evidenced" rule, which had no basis in the business's own reinvestment.)*
+- Reference at y = 12.17%: payout 100% (g 0) → 8.22×; ROE 15%, payout 60% (g 6%) → 9.7×; ROE 20%, payout 80% (g 4%) → 9.8×; ROE 10%, payout 60% (g 4%) → 7.3×. Reinvested earnings add value only when ROE exceeds y; the cap stops a growth story running the ceiling away. Typical effect: ceilings of roughly 7-10×, a modest rise.
+- **Haircuts:** every haircut names its evidence and may not repeat a risk already inside the bear EPS or the 0.75 stress in §6.2 (no double counting between bear EPS, retention and stress).
 - Second tranche = floor × 0.90. Round floors and ceilings down.
 - Asset-anchored names (JKH, KHL) use P/B with ROE context; holdcos use SOTP with a double-count check.
 
@@ -121,7 +124,7 @@ Forward register (stage weights 25/50/75/100%, low/base/high EPS, falsifier, che
 - **Capital:** ≤ 20% of total invested, counted inside the §6.2 weight/cluster caps. Max 2 positions at first, each ≤ 10% of total invested.
 - **Entry — all required:**
   1. **Evidence:** last two interims show YoY EPS growth, OCF vs PAT ≥ 0.7 (or explained), no unresolved audit qualification.
-  2. **Forward value:** price ≤ forward-base EPS (Layer 6, stage-weighted, assumptions printed) × 1/(y − g). This is a *forward ceiling*, not the Sleeve A ceiling.
+  2. **Forward value:** price ≤ forward-base EPS (Layer 6, stage-weighted, assumptions printed) × the §5.1 ceiling multiple (payout ÷ (y − g)). This is a *forward ceiling*, not the Sleeve A ceiling.
   3. **Trend:** price above its 100-day average and within ~15% of its 52-week high; 20-day average turnover ≥ 0.8× the 100-day.
   4. **Liquidity** passes (§6.5); round-trip cost and minimum size pass (§6.6).
   5. **Payoff:** upside to forward ceiling ÷ downside to the written exit level ≥ 1.5, and upside ≥ 15%.
@@ -151,4 +154,5 @@ Cash at a limit order is a position. Two-day horizons are noise plus cost. A flo
 4. Confirm the Tier assignments (§4.1), and review Sleeve B starting values after 12 months.
 
 ## 13. Change log
+- v3.1 (2026-12-20): after the newest files (DCSL, MELS) again sat far above ceiling: ceiling now payout ÷ (y − g) with g = ROE × retention capped at 6% (replaces the 3% rule); price-implied growth line and "priced for growth" label in §4.4; no double-counted haircuts; hurdle re-checked (2037A mid ≈ 12.40%, no re-derivation). Floors, the buy gate, caps and Sleeve B unchanged.
 - v3.0 (2026-12-19): consolidated; added single hurdle definition, update rule, scheduled review, EPS confidence label, order ticket, sizing by payoff, closed sell list refinements (partial sell at ceiling, replacement test), forced review, liquidity check, universe screen, Sleeve B; kept all Layer 7 amendments (growth-aware ceiling, 3 EPS cases, payoff gate, 35% cap, triage, scorecard, cost floor).
